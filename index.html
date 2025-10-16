@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J. Inspired Clothing Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif;}
+    body {background:#fff; color:#333;}
+    header {background:#111; color:#fff; padding:15px 40px; display:flex; justify-content:space-between; align-items:center;}
+    header h1 {font-weight:700;}
+    nav a {color:#fff; margin-left:20px; text-decoration:none;}
+    nav a:hover {color:#f0b90b;}
+
+    .hero {background:url('https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1500&q=80') center/cover; height:60vh; display:flex; align-items:center; justify-content:center; color:#fff;}
+    .hero h2 {background:rgba(0,0,0,0.5); padding:20px 40px; border-radius:10px;}
+
+    .section {padding:40px;}
+    .section h2 {text-align:center; margin-bottom:30px; font-size:28px;}
+
+    .products {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:25px;}
+    .product {border:1px solid #ddd; border-radius:10px; padding:15px; text-align:center; transition:0.3s;}
+    .product:hover {box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+    .product img {width:100%; height:250px; object-fit:cover; border-radius:8px;}
+    .product h3 {margin:10px 0;}
+    .product p {color:#555;}
+    .product button {background:#111; color:#fff; border:none; padding:8px 15px; border-radius:5px; cursor:pointer;}
+    .product button:hover {background:#f0b90b; color:#000;}
+
+    .cart {max-width:700px; margin:40px auto; border:1px solid #ccc; border-radius:10px; padding:20px;}
+    .cart-item {display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #eee;}
+    .cart-item:last-child {border-bottom:none;}
+    .cart-item img {width:60px; border-radius:6px;}
+    .cart-total {text-align:right; margin-top:15px; font-size:18px; font-weight:600;}
+    .empty {text-align:center; padding:40px; color:#777;}
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>J. Inspired</h1>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#cart">Cart (<span id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <section id="home" class="hero">
+    <h2>Traditional Elegance • Modern Style</h2>
+  </section>
+
+  <section id="shop" class="section">
+    <h2>Shop Our Collection</h2>
+    <div class="products" id="product-list">
+      <!-- Products will load here -->
+    </div>
+  </section>
+
+  <section id="cart" class="section">
+    <h2>Your Cart</h2>
+    <div class="cart" id="cart-items">
+      <p class="empty">Your cart is empty.</p>
+    </div>
+    <div class="cart-total" id="cart-total"></div>
+  </section>
+
+  <script>
+    const products = [
+      {id:1, name:'Men Kurta White', price:3200, image:'https://images.unsplash.com/photo-1584270354949-1b5e4b9d8e2b?auto=format&fit=crop&w=400&q=80'},
+      {id:2, name:'Women Lawn Suit', price:5500, image:'https://images.unsplash.com/photo-1592878904946-b9bb08f8e1e8?auto=format&fit=crop&w=400&q=80'},
+      {id:3, name:'Men Waistcoat', price:4500, image:'https://images.unsplash.com/photo-1553787490-5158d8844ac2?auto=format&fit=crop&w=400&q=80'},
+      {id:4, name:'Perfume - Classic Oud', price:2800, image:'https://images.unsplash.com/photo-1598460880248-78f1e7a2d5e3?auto=format&fit=crop&w=400&q=80'}
+    ];
+
+    const productList = document.getElementById('product-list');
+    const cartItems = document.getElementById('cart-items');
+    const cartCount = document.getElementById('cart-count');
+    const cartTotal = document.getElementById('cart-total');
+    let cart = [];
+
+    function renderProducts() {
+      products.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'product';
+        div.innerHTML = `
+          <img src="${p.image}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <p>PKR ${p.price}</p>
+          <button onclick="addToCart(${p.id})">Add to Cart</button>
+        `;
+        productList.appendChild(div);
+      });
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({...product, qty:1});
+      }
+      updateCart();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(item => item.id !== id);
+      updateCart();
+    }
+
+    function updateCart() {
+      cartItems.innerHTML = '';
+      if (cart.length === 0) {
+        cartItems.innerHTML = '<p class="empty">Your cart is empty.</p>';
+        cartTotal.textContent = '';
+        cartCount.textContent = 0;
+        return;
+      }
+
+      cart.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+          <img src="${item.image}">
+          <p>${item.name} (x${item.qty})</p>
+          <p>PKR ${item.price * item.qty}</p>
+          <button onclick="removeFromCart(${item.id})">Remove</button>
+        `;
+        cartItems.appendChild(div);
+      });
+
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      cartTotal.textContent = 'Total: PKR ' + total;
+      cartCount.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
